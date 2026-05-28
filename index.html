@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>LifeOS · Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* monochrome with red accent */
+    --bg:         #ffffff;
+    --bg-tint:    #f4f4f4;
+    --surface:    #ffffff;
+    --surface-2:  #fafafa;
+
+    --ink:        #0a0a0a;
+    --ink-soft:   #3a3a3a;
+    --ink-mute:   #8a8a8a;
+    --ink-faint:  #c8c8c8;
+
+    --rule:       #e4e4e4;
+    --rule-soft:  #efefef;
+
+    --accent:     #d92020;
+    --accent-2:   #ef3030;
+    --accent-ink: #b81818;
+
+    /* traffic-light mood ramp: 1=rough(red) … 5=great(dark green) */
+    --m0: #ececec;     /* not logged */
+    --m1: #d92020;     /* rough  — red */
+    --m2: #e8742a;     /* low    — orange */
+    --m3: #e6c12a;     /* fine   — yellow */
+    --m4: #5fae3a;     /* good   — green */
+    --m5: #1f6b2a;     /* great  — dark green */
+
+    --serif: "EB Garamond", "Hoefler Text", Garamond, "Times New Roman", serif;
+    --mono:  "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --shadow-card: 0 1px 0 rgba(0,0,0,.02), 0 8px 24px -16px rgba(0,0,0,.18);
+
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+
+    --page-pad: clamp(20px, 4vw, 56px);
+    --max: 1080px;
+  }
+
+  html.night{
+    --bg:         #0a0a0a;
+    --bg-tint:    #141414;
+    --surface:    #121212;
+    --surface-2:  #181818;
+
+    --ink:        #f5f5f5;
+    --ink-soft:   #c0c0c0;
+    --ink-mute:   #7a7a7a;
+    --ink-faint:  #3a3a3a;
+
+    --rule:       #2a2a2a;
+    --rule-soft:  #1f1f1f;
+
+    --accent:     #ff3a3a;
+    --accent-2:   #ff5252;
+    --accent-ink: #ff6a6a;
+
+    --m0: #1f1f1f;
+    --m1: #b81818;
+    --m2: #c95a1a;
+    --m3: #c9a51a;
+    --m4: #4a9628;
+    --m5: #185a22;
+
+    --shadow-card: 0 1px 0 rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box }
+  html,body{ margin:0; padding:0 }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    font-family:var(--serif);
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    font-size:17px;
+    line-height:1.5;
+    min-height:100vh;
+  }
+
+  /* very subtle texture */
+  body::before{
+    content:""; position:fixed; inset:0;
+    pointer-events:none;
+    opacity:.4;
+    mix-blend-mode:multiply;
+    background-image:
+      radial-gradient(rgba(0,0,0,.025) 1px, transparent 1.4px);
+    background-size: 4px 4px;
+    z-index:0;
+  }
+  html.night body::before{
+    background-image:
+      radial-gradient(rgba(255,255,255,.02) 1px, transparent 1.4px);
+    mix-blend-mode:screen;
+    opacity:.6;
+  }
+
+  .shell{
+    position:relative;
+    z-index:1;
+    max-width:var(--max);
+    margin:0 auto;
+    padding: clamp(24px, 4vw, 44px) var(--page-pad) clamp(60px, 8vw, 96px);
+  }
+
+  ::selection{ background:var(--accent); color:#fff; }
+
+  /* ============== TOP ============== */
+  .top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: clamp(12px, 2vw, 24px);
+    padding-bottom: clamp(18px, 3vw, 26px);
+    border-bottom:1px solid var(--rule);
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap: clamp(12px, 2vw, 20px);
+    min-width:0;
+    flex-wrap:wrap;
+  }
+  .brand h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size: clamp(32px, 5vw, 50px);
+    letter-spacing:-.015em;
+    margin:0;
+    line-height:.95;
+  }
+  .brand-meta{
+    display:flex;
+    align-items:baseline;
+    gap: 10px;
+    flex-wrap:wrap;
+  }
+  .brand-meta .date{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size: clamp(14px, 1.7vw, 18px);
+    color:var(--ink-soft);
+    letter-spacing:-.005em;
+    line-height:1.1;
+  }
+  .brand-meta .day-counter{
+    font-family:var(--mono);
+    font-size: 10px;
+    letter-spacing:.18em;
+    color:var(--ink-mute);
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:4px 8px;
+    white-space:nowrap;
+  }
+  .top-right{
+    display:flex;
+    align-items:center;
+    gap: clamp(10px, 1.5vw, 16px);
+  }
+  .bank-card{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    line-height:1;
+    padding: 4px 16px 4px 0;
+    border-right:1px solid var(--rule);
+  }
+  .bank-pts{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size: clamp(28px, 4vw, 38px);
+    letter-spacing:-.02em;
+    line-height:1;
+    color:var(--accent);
+  }
+  .bank-lbl{
+    font-family:var(--mono);
+    font-size:9px;
+    letter-spacing:.18em;
+    color:var(--ink-mute);
+    margin-top:6px;
+    text-transform:uppercase;
+  }
+
+  .icon-btn{
+    width:36px;height:36px;
+    border:1px solid var(--rule);
+    background:var(--surface);
+    border-radius:50%;
+    display:grid;place-items:center;
+    cursor:pointer;
+    color:var(--ink);
+    flex:none;
+    transition:transform .35s ease, border-color .2s, background .2s;
+  }
+  .icon-btn:hover{ border-color:var(--ink); }
+  .icon-btn:active{ transform:scale(.94); }
+  .icon-btn svg{ width:15px;height:15px; }
+  .icon-btn .moon{ display:none; }
+  html.night .icon-btn .sun{ display:none; }
+  html.night .icon-btn .moon{ display:block; }
+
+  /* ============== QUOTE ============== */
+  .quote{
+    position:relative;
+    margin: clamp(28px, 4vw, 44px) 0 clamp(20px, 3vw, 32px);
+    padding-left: clamp(38px, 5vw, 64px);
+  }
+  .quote .glyph{
+    position:absolute;
+    left:0;
+    top:-14px;
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:600;
+    font-size: clamp(60px, 8vw, 96px);
+    line-height:1;
+    color:var(--accent);
+    opacity:.95;
+  }
+  .quote-text{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-size: clamp(20px, 2.8vw, 30px);
+    line-height:1.28;
+    margin:0 0 14px;
+    color:var(--ink);
+    letter-spacing:-.005em;
+    max-width: 60ch;
+  }
+  .quote-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .quote-author{
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size: clamp(14px, 1.6vw, 17px);
+  }
+  .next-quote{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.2em;
+    background:transparent;
+    border:none;
+    color:var(--ink);
+    cursor:pointer;
+    padding:8px 2px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .next-quote .arr{ transition:transform .25s; display:inline-block; }
+  .next-quote:hover .arr{ transform:translateX(5px); }
+
+  /* ============== TABS ============== */
+  .tabs{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items:stretch;
+    gap: clamp(6px, 1vw, 10px);
+    margin-bottom: clamp(18px, 3vw, 28px);
+  }
+  .tab{
+    appearance:none;
+    background:var(--surface);
+    border:1px solid var(--rule);
+    border-radius: var(--r-md);
+    text-align:left;
+    color:var(--ink);
+    padding: clamp(12px, 1.6vw, 16px) clamp(12px, 1.6vw, 16px);
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+    font-family:var(--serif);
+    min-width:0;
+    transition: background .2s, border-color .2s, color .2s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab:hover{ border-color:var(--ink-soft); }
+  .tab:active{ transform: translateY(1px); }
+  .tab .num{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.16em;
+    color:var(--ink-mute);
+    transition:color .2s;
+  }
+  .tab .title{
+    font-style:italic;
+    font-weight:600;
+    font-size: clamp(17px, 2.1vw, 23px);
+    line-height:1.05;
+    transition:color .2s;
+  }
+  .tab .sub{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.12em;
+    color:var(--ink-mute);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    transition:color .2s;
+  }
+  /* clear, filled active state */
+  .tab.active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--bg);
+  }
+  .tab.active .num,
+  .tab.active .sub{ color:var(--bg); opacity:.75; }
+  .tab.active .title{ color:var(--bg); }
+
+  /* ============== PANELS ============== */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--rule);
+    border-radius:var(--r-lg);
+    padding: clamp(20px, 3vw, 30px);
+    margin-bottom: clamp(16px, 2.5vw, 22px);
+    box-shadow: var(--shadow-card);
+  }
+  .panel-title{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-size: clamp(15px, 1.7vw, 18px);
+    color:var(--ink-soft);
+    margin: 0 0 clamp(14px, 2vw, 20px);
+    letter-spacing:.005em;
+  }
+
+  /* ============== DISCIPLINE ROWS ============== */
+  .row{
+    display:grid;
+    grid-template-columns: 28px 1fr auto auto auto;
+    gap: clamp(12px, 1.8vw, 20px);
+    align-items:center;
+    padding: clamp(12px, 1.8vw, 16px) 0;
+    border-top:1px solid var(--rule-soft);
+  }
+  .row:first-of-type{ border-top:none; padding-top:4px; }
+
+  .check{
+    width:22px;height:22px;
+    border:1.5px solid var(--ink-soft);
+    border-radius:4px;
+    cursor:pointer;
+    background:transparent;
+    display:grid;place-items:center;
+    transition: background .2s, border-color .2s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .check:active{ transform:scale(.92); }
+  .check svg{ width:14px;height:14px; opacity:0; transition:opacity .15s; color:var(--bg); }
+  .check.on{ background:var(--ink); border-color:var(--ink); }
+  .check.on svg{ opacity:1; }
+
+  .row-main .name{
+    font-family:var(--serif);
+    font-size: clamp(18px, 2.2vw, 22px);
+    font-weight:500;
+    line-height:1.15;
+  }
+  .row-main .desc{
+    font-style:italic;
+    color:var(--ink-mute);
+    font-size: clamp(13px, 1.4vw, 15px);
+    margin-top:3px;
+  }
+  .streak{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    display:inline-flex;
+    align-items:baseline;
+    gap:5px;
+    white-space:nowrap;
+  }
+  .streak .num{
+    font-family:var(--serif);
+    font-size: clamp(18px, 2vw, 22px);
+    color:var(--ink);
+    font-weight:500;
+  }
+  .streak .tri{
+    color:var(--accent);
+    font-size:10px;
+    transform:translateY(-2px);
+    margin-right:1px;
+  }
+  .pts-lbl-row{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .pts-lbl-row .v{
+    font-family:var(--serif);
+    font-size: clamp(16px, 1.8vw, 18px);
+    font-weight:500;
+    color:var(--accent);
+    margin-right:3px;
+  }
+  .row.done .name{ text-decoration:line-through; text-decoration-color:var(--ink-mute); }
+  .row.done .desc{ opacity:.55; }
+
+  /* ============== MOOD ============== */
+  .mood-buttons{
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(6px, 1vw, 12px);
+  }
+  .mood-btn{
+    font-family:var(--mono);
+    font-size: clamp(10px, 1.3vw, 11px);
+    letter-spacing:.18em;
+    padding: clamp(11px, 1.6vw, 14px) 6px;
+    background:var(--surface-2);
+    border:1px solid var(--rule);
+    border-radius:6px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    transition: all .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mood-btn:hover{ border-color:var(--ink-soft); color:var(--ink); }
+  .mood-btn.picked{
+    border-color:var(--ink);
+    color:var(--ink);
+    background:var(--bg-tint);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .mood-hint{
+    font-style:italic;
+    color:var(--ink-mute);
+    margin: clamp(12px, 2vw, 16px) 0 0;
+    font-size: clamp(13px, 1.5vw, 15px);
+  }
+
+  /* stats row */
+  .stats{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(14px, 2.5vw, 28px);
+    padding: 2px 0 clamp(18px, 3vw, 26px);
+  }
+  .stat .v{
+    font-family:var(--serif);
+    font-size: clamp(30px, 4.5vw, 44px);
+    font-weight:500;
+    line-height:1;
+    letter-spacing:-.015em;
+  }
+  .stat .word{
+    font-family:var(--serif);
+    font-size: clamp(26px, 3.8vw, 38px);
+    font-style:italic;
+    font-weight:500;
+    line-height:1;
+    color:var(--ink);
+    letter-spacing:-.005em;
+  }
+  .stat .l{
+    font-style:italic;
+    color:var(--ink-soft);
+    margin-top: clamp(6px, 1vw, 10px);
+    font-size: clamp(12px, 1.4vw, 14px);
+  }
+
+  /* mood calendar */
+  .mood-grid-wrap{ margin-top:4px; }
+  .mood-grid-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin: 0 0 clamp(10px, 1.5vw, 14px);
+    flex-wrap:wrap;
+  }
+  .mood-grid-title{
+    font-family:var(--serif);
+    font-style:italic;
+    color:var(--ink-soft);
+    margin: 0;
+    font-size: clamp(14px, 1.6vw, 17px);
+  }
+  .mood-legend{
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .leg-dot{
+    width:10px; height:10px; border-radius:2px;
+    display:inline-block;
+  }
+  .mood-foot{
+    font-style:italic;
+    color:var(--ink-mute);
+    font-size: clamp(12px, 1.4vw, 14px);
+    margin: clamp(12px, 1.6vw, 16px) 0 0;
+  }
+  .month-label{
+    grid-column: 1 / -1;
+    font-family:var(--mono);
+    font-size: 10px;
+    letter-spacing:.2em;
+    color:var(--ink-mute);
+    padding: 14px 0 6px;
+    border-bottom: 1px solid var(--rule-soft);
+    margin-bottom: 4px;
+  }
+  .month-label:first-child{ padding-top: 0; }
+  .mg{
+    display:grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(4px, .8vw, 8px);
+  }
+  .mg .hd{
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size: clamp(11px, 1.4vw, 15px);
+    padding: 0 0 6px;
+    text-align:center;
+    border-bottom:1px solid var(--rule);
+    margin-bottom:4px;
+    letter-spacing:0;
+  }
+  .cell{
+    position:relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    background:var(--m0);
+    overflow:hidden;
+  }
+  .cell.empty{ background:transparent; }
+  .cell .d{
+    position:absolute;
+    top:4px; left:5px;
+    font-family:var(--mono);
+    font-size: clamp(8px, 1vw, 10px);
+    color:rgba(60,40,20,.55);
+    line-height:1;
+  }
+  html.night .cell .d{ color:rgba(255,230,200,.4); }
+  .cell .moon{
+    position:absolute;
+    inset:auto 0 14% 0;
+    margin:auto;
+    width:14px; height:14px;
+    display:grid; place-items:center;
+    color:rgba(255,255,255,.9);
+    mix-blend-mode:overlay;
+  }
+  .cell .moon svg{ width:13px; height:13px; }
+  .cell.today{
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .cell.future{
+    background:
+      repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,.04) 4px 5px),
+      var(--rule-soft);
+    opacity:.55;
+  }
+  html.night .cell.future{
+    background:
+      repeating-linear-gradient(45deg, transparent 0 4px, rgba(255,255,255,.04) 4px 5px),
+      var(--rule-soft);
+  }
+
+  .m1{ background:var(--m1); }
+  .m2{ background:var(--m2); }
+  .m3{ background:var(--m3); }
+  .m4{ background:var(--m4); }
+  .m5{ background:var(--m5); }
+
+  /* ============== QUESTS ============== */
+  .quests-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom: clamp(14px, 2vw, 20px);
+  }
+  .quest-filters{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .filter-chip{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.16em;
+    padding:7px 11px;
+    border:1px solid var(--rule);
+    background:var(--surface);
+    color:var(--ink-mute);
+    border-radius:2px;
+    cursor:pointer;
+    transition:all .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .filter-chip:hover{ border-color:var(--ink-soft); color:var(--ink); }
+  .filter-chip.active{
+    background:var(--ink);
+    color:var(--bg);
+    border-color:var(--ink);
+  }
+  .quests-empty{
+    grid-column: 1 / -1;
+    font-style:italic;
+    color:var(--ink-mute);
+    font-size: clamp(14px, 1.6vw, 16px);
+    margin: 4px 0;
+  }
+  .quests-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: clamp(12px, 1.8vw, 18px);
+  }
+  .quest{
+    background:var(--surface-2);
+    border:1px solid var(--rule);
+    border-radius: var(--r-md);
+    padding: clamp(16px, 2vw, 22px);
+    display:flex; flex-direction:column;
+    gap:8px;
+    transition: border-color .2s, transform .2s;
+  }
+  .quest:hover{ border-color:var(--ink-soft); }
+  .qhead{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+  }
+  .qname{
+    font-family:var(--serif);
+    font-size: clamp(18px, 2.2vw, 22px);
+    font-weight:500;
+    line-height:1.15;
+  }
+  .qsub{
+    font-style:italic;
+    color:var(--ink-mute);
+    font-size: clamp(13px, 1.4vw, 15px);
+    margin-top:3px;
+  }
+  .qpts{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.14em;
+    color:var(--ink-soft);
+    border:1px solid var(--rule);
+    padding:5px 8px;
+    border-radius:2px;
+    white-space:nowrap;
+    background:var(--surface);
+  }
+  .qpts b{ color:var(--accent); font-family:var(--serif); font-size:13px; font-weight:600; margin-right:2px; }
+  .qprog{
+    height:4px;
+    background:var(--rule-soft);
+    border-radius:2px;
+    margin-top:12px;
+    overflow:hidden;
+  }
+  .qprog > i{
+    display:block; height:100%;
+    background:linear-gradient(90deg, var(--accent-2), var(--accent));
+    border-radius:2px;
+    transition:width .45s cubic-bezier(.2,.7,.2,1);
+  }
+  .qmeta{
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    color:var(--ink-mute);
+    margin-top:8px;
+  }
+  .q-diff{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .q-diff-dots{
+    letter-spacing: 1px;
+    font-size: 9px;
+  }
+  /* per-tier color accents */
+  .quest.q-easy .q-diff-dots{ color: #5fae3a; }
+  .quest.q-medium .q-diff-dots{ color: #e6c12a; }
+  .quest.q-hard .q-diff-dots{ color: var(--accent); }
+  html.night .quest.q-easy .q-diff-dots{ color:#7bc257; }
+  html.night .quest.q-medium .q-diff-dots{ color:#e8c93a; }
+  /* a hint of accent on the progress bar based on tier */
+  .quest.q-easy .qprog > i{ background:#5fae3a; }
+  .quest.q-medium .qprog > i{ background:linear-gradient(90deg, #e6c12a, #e8742a); }
+  .quest.q-hard .qprog > i{ background:linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  html.night .quest.q-easy .qprog > i{ background:#7bc257; }
+  /* left border indicator */
+  .quest.q-easy   { border-left: 2px solid #5fae3a; }
+  .quest.q-medium { border-left: 2px solid #e6c12a; }
+  .quest.q-hard   { border-left: 2px solid var(--accent); }
+  .qbtn{
+    align-self:flex-start;
+    margin-top:10px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.2em;
+    padding: 9px 14px;
+    border:1px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    border-radius:2px;
+    transition:background .2s, color .2s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .qbtn:hover{ background:var(--ink); color:var(--bg); }
+  .qbtn:active{ transform:translateY(1px); }
+  .qbtn:disabled{
+    color:var(--ink-mute);
+    border-color:var(--rule);
+    cursor:default;
+    background:transparent;
+  }
+  .quest.done{ opacity:.55; }
+  .quest.done .qname{ text-decoration:line-through; text-decoration-color:var(--ink-mute); }
+
+  /* ============== REWARDS ============== */
+  .rewards-title{
+    display:flex; align-items:baseline; gap: clamp(8px, 1.5vw, 14px); flex-wrap:wrap;
+    margin: 4px 0 clamp(12px, 2vw, 18px);
+  }
+  .rewards-title h3{
+    margin:0;
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:600;
+    font-size: clamp(20px, 2.6vw, 26px);
+    letter-spacing:-.005em;
+  }
+  .rewards-title .sub{
+    font-style:italic; color:var(--ink-mute); font-size: clamp(13px, 1.5vw, 15px);
+  }
+  .rewards-title .cat-actions{
+    margin-left:auto;
+    align-self:center;
+    opacity:0;
+    transition:opacity .15s;
+  }
+  .panel:hover .rewards-title .cat-actions{ opacity:1; }
+  @media (hover:none){ .rewards-title .cat-actions{ opacity:1; } }
+  .rewards-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: clamp(12px, 1.8vw, 18px);
+  }
+  .reward{
+    background:var(--surface-2);
+    border:1px solid var(--rule);
+    border-radius: var(--r-md);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    transition: border-color .2s, transform .2s;
+  }
+  .reward:hover{ border-color:var(--ink-soft); }
+  .reward.cant{ opacity:.7; }
+  .reward .body{
+    padding: clamp(16px, 2vw, 20px) clamp(14px, 1.8vw, 18px) clamp(10px, 1.4vw, 14px);
+    flex:1;
+  }
+  .rname{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size: clamp(17px, 2vw, 20px);
+    line-height:1.15;
+  }
+  .rdesc{
+    font-style:italic; color:var(--ink-mute); font-size: clamp(12px, 1.3vw, 14px);
+    margin-top:3px;
+  }
+  .rfoot{
+    padding: 0 clamp(14px, 1.8vw, 18px) clamp(12px, 1.6vw, 16px);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .rprice{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .rprice b{
+    font-family:var(--serif);
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight:500;
+    color:var(--ink);
+    margin-right:3px;
+  }
+  .claim{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.2em;
+    padding: 8px 12px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--bg);
+    cursor:pointer;
+    border-radius:2px;
+    transition: transform .15s, opacity .2s, background .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .claim:disabled{
+    background:transparent;
+    color:var(--ink-mute);
+    border-color:var(--rule);
+    cursor:not-allowed;
+  }
+  .claim:not(:disabled):hover{ transform:translateY(-1px); }
+  .claim:not(:disabled):active{ transform:translateY(0); }
+
+  .reward.add{
+    background:transparent;
+    border:1px dashed var(--rule);
+    display:grid; place-items:center;
+    min-height:96px;
+    color:var(--ink-mute);
+    cursor:pointer;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .reward-add-inner{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.18em;
+  }
+  .reward-add-inner svg{ width:13px; height:13px; }
+  .reward.add:hover{
+    border-color:var(--ink);
+    color:var(--ink);
+    background:var(--surface);
+  }
+
+  /* ============== VIEW SWITCHING ============== */
+  .view{ display:none; }
+  .view.active{ display:block; animation:fade .4s ease; }
+  @keyframes fade{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* app footer */
+  .app-footer{
+    margin-top: clamp(28px, 5vw, 48px);
+    padding-top: clamp(16px, 2.5vw, 24px);
+    border-top: 1px solid var(--rule-soft);
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .reset-link{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.18em;
+    color:var(--ink-mute);
+    background:transparent;
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:8px 14px;
+    cursor:pointer;
+    transition: color .2s, border-color .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .reset-link:hover{ color:var(--ink); border-color:var(--ink-soft); }
+  .reset-link.danger:hover{ color:var(--accent); border-color:var(--accent); }
+  .reset-link.on{ color:var(--ink); border-color:var(--ink); }
+
+  /* small toast */
+  .toast{
+    position:fixed;
+    left:50%; bottom: 22px;
+    transform: translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:var(--bg);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    padding: 11px 18px;
+    border-radius:2px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+    z-index:50;
+    white-space:nowrap;
+    max-width: calc(100vw - 32px);
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ===== edit affordances ===== */
+  .row-actions{
+    display:flex; gap:6px; margin-left:8px;
+    opacity:0; transition:opacity .15s;
+  }
+  .row:hover .row-actions, .quest:hover .row-actions,
+  .reward:hover .row-actions{ opacity:1; }
+  /* always show on touch */
+  @media (hover:none){ .row-actions{ opacity:1; } }
+
+  .mini-btn{
+    width:28px; height:28px;
+    display:grid; place-items:center;
+    border:1px solid var(--rule);
+    background:var(--surface);
+    border-radius:4px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    transition: color .15s, border-color .15s, background .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mini-btn:hover{ color:var(--ink); border-color:var(--ink-soft); }
+  .mini-btn.danger:hover{ color:var(--accent); border-color:var(--accent); }
+  .mini-btn svg{ width:14px; height:14px; }
+
+  /* discipline row: make room for actions */
+  .row .row-actions{ grid-column: auto; }
+
+  /* quest top-right action cluster */
+  .quest .qhead-actions{
+    display:flex; flex-direction:column; gap:6px; align-items:flex-end;
+  }
+  .quest .row-actions{ opacity:0; transition:opacity .15s; }
+  .quest:hover .row-actions{ opacity:1; }
+  @media (hover:none){ .quest .row-actions{ opacity:1; } }
+
+  /* reward edit pill in corner */
+  .reward .reward-actions{
+    position:absolute;
+    top:8px; right:8px;
+    display:flex; gap:6px;
+    opacity:0;
+    transition:opacity .15s;
+    z-index:2;
+  }
+  .reward{ position:relative; }
+  .reward:hover .reward-actions{ opacity:1; }
+  @media (hover:none){ .reward .reward-actions{ opacity:1; } }
+  .reward .mini-btn{
+    background:rgba(255,255,255,.92);
+    border-color:rgba(0,0,0,.15);
+    width:26px; height:26px;
+  }
+  html.night .reward .mini-btn{
+    background:rgba(20,20,20,.92);
+    border-color:rgba(255,255,255,.12);
+  }
+
+  /* compact inline "add" buttons */
+  .add-row{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top: 14px;
+    padding: 7px 12px;
+    border:1px dashed var(--rule);
+    border-radius: 4px;
+    background:transparent;
+    color:var(--ink-mute);
+    font-family:var(--mono);
+    font-size: 10px;
+    letter-spacing:.18em;
+    cursor:pointer;
+    transition: border-color .2s, color .2s, background .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .add-row svg{ width:12px; height:12px; }
+  .add-row:hover{ border-color:var(--ink); color:var(--ink); background:var(--surface-2); }
+  .add-row:active{ transform: translateY(1px); }
+
+  /* quest "add" sits as a card-sized tile for grid alignment */
+  .add-quest{
+    display:grid;
+    place-items:center;
+    width:100%;
+    min-height: 0;
+    padding: 18px;
+  }
+
+  /* ===== modal ===== */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,.4);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .2s;
+    z-index:100;
+    display:grid; place-items:center;
+    padding:20px;
+  }
+  .modal-backdrop.show{ opacity:1; pointer-events:auto; }
+  .modal{
+    background:var(--surface);
+    border:1px solid var(--rule);
+    border-radius: var(--r-lg);
+    width: min(440px, 100%);
+    max-height: 90vh;
+    overflow:auto;
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,.5);
+    padding: clamp(20px, 3vw, 28px);
+    transform: translateY(10px);
+    transition: transform .2s;
+  }
+  .modal-backdrop.show .modal{ transform: translateY(0); }
+  .modal h2{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:600;
+    font-size: clamp(20px, 2.4vw, 24px);
+    margin: 0 0 18px;
+    letter-spacing:-.005em;
+  }
+  .field{
+    margin-bottom: 14px;
+  }
+  .field label{
+    display:block;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.18em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input[type="text"], .field input[type="number"], .field select{
+    width:100%;
+    appearance:none;
+    -webkit-appearance:none;
+    font-family:var(--serif);
+    font-size: 16px;
+    padding: 10px 12px;
+    background:var(--bg);
+    border:1px solid var(--rule);
+    border-radius: 6px;
+    color:var(--ink);
+    outline:none;
+    transition: border-color .15s;
+  }
+  .field input:focus, .field select:focus{
+    border-color: var(--ink);
+  }
+  .field-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .modal-actions{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    margin-top: 18px;
+    flex-wrap:wrap;
+  }
+  .modal-actions .right{
+    display:flex; gap:8px; margin-left:auto;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.2em;
+    padding: 10px 14px;
+    border-radius: 4px;
+    cursor:pointer;
+    border:1px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    transition: background .15s, color .15s, border-color .15s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn.primary{ background:var(--ink); color:var(--bg); }
+  .btn.primary:hover{ background:var(--accent); border-color:var(--accent); }
+  .btn.ghost{ border-color:var(--rule); color:var(--ink-soft); }
+  .btn.ghost:hover{ border-color:var(--ink-soft); color:var(--ink); }
+  .btn.danger{ border-color:var(--rule); color:var(--accent); }
+  .btn.danger:hover{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn:active{ transform: translateY(1px); }
+
+  /* prevent page scroll while modal open */
+  body.modal-open{ overflow:hidden; }
+
+  /* ============================================ */
+  /*               MOBILE / RESPONSIVE             */
+  /* ============================================ */
+
+  /* tablets */
+  @media (max-width: 820px){
+    .tabs{
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .tab{ padding: 11px 12px; }
+    .tab .sub{ display:none; }
+    .tab .title{ font-size: 17px; }
+  }
+
+  /* phones */
+  @media (max-width: 560px){
+    body{ font-size:16px; }
+
+    .top{ gap: 14px; }
+    .brand{ width:100%; justify-content:space-between; }
+    .brand h1{ width:100%; }
+    .top-right{ width:100%; justify-content:space-between; }
+    .bank-card{ align-items:flex-start; padding-left:0; padding-right:0; border-right:none; }
+    .bank-pts{ font-size: 32px; }
+
+    .tabs{
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .tab{
+      padding: 12px 14px;
+      flex-direction:row;
+      align-items:center;
+      gap: 8px;
+      flex-wrap:wrap;
+    }
+    .tab .num{ order:0; }
+    .tab .title{ order:1; font-size: 18px; }
+    .tab .sub{ display:none; }
+    .tab.active{
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .tab.active .num{ color:var(--bg); opacity:.75; }
+    .tab.active .title{ color:var(--bg); }
+
+    /* discipline rows: stack cleanly */
+    .row{
+      grid-template-columns: 28px 1fr auto;
+      grid-template-areas:
+        "check main acts"
+        ".     streak pts";
+      row-gap: 8px;
+      column-gap: 12px;
+    }
+    .row .check{ grid-area: check; }
+    .row .row-main{ grid-area: main; }
+    .row .streak{ grid-area: streak; }
+    .row .pts-lbl-row{ grid-area: pts; justify-self:end; }
+    .row .row-actions{ grid-area: acts; }
+
+    .stats{
+      grid-template-columns: 1fr 1fr;
+      row-gap: clamp(16px, 4vw, 22px);
+    }
+
+    .mg .hd{
+      font-size: 10px;
+      letter-spacing: .04em;
+    }
+    .mg{ gap:3px; }
+    .cell{ border-radius: 3px; }
+    .cell .d{ font-size: 8px; top:3px; left:3px; }
+    .cell .moon{ display:none; }
+    .month-label{ font-size: 9px; padding: 12px 0 5px; }
+
+    .mood-btn{
+      font-size: 9.5px;
+      letter-spacing:.12em;
+      padding: 11px 2px;
+    }
+
+    .quote{ padding-left: 36px; }
+    .quote .glyph{ top:-10px; font-size: 58px; }
+
+    .quests-grid{
+      grid-template-columns: 1fr;
+    }
+    .quests-head{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .quest-filters{ width:100%; }
+    .filter-chip{ padding:8px 10px; letter-spacing:.1em; }
+    .rewards-grid{
+      grid-template-columns: 1fr 1fr;
+    }
+    .rfoot{ padding-bottom: 14px; }
+  }
+
+  @media (max-width: 380px){
+    .rewards-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* reduce motion */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms !important;
+      transition-duration:.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- TOP -->
+  <header class="top">
+    <div class="brand">
+      <h1>LifeOS</h1>
+      <div class="brand-meta">
+        <span class="date" id="dateLine">Tuesday, May 26, 2026</span>
+        <span class="day-counter" id="dayCounter">DAY 1</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="bank-card">
+        <span class="bank-pts" id="bankPts">0</span>
+        <span class="bank-lbl">pts in bank</span>
+      </div>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.4"></circle>
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- QUOTE -->
+  <section class="quote">
+    <span class="glyph" aria-hidden="true">&ldquo;</span>
+    <p class="quote-text" id="quoteText">Suffer the pain of discipline or suffer the pain of regret.</p>
+    <div class="quote-row">
+      <span class="quote-author" id="quoteAuthor">Jim Rohn</span>
+      <button class="next-quote" id="nextQuote">NEXT QUOTE <span class="arr">→</span></button>
+    </div>
+  </section>
+
+  <!-- TABS -->
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-view="today" role="tab" aria-selected="true">
+      <span class="num">01</span>
+      <span class="title">Today</span>
+      <span class="sub">discipline · check in</span>
+    </button>
+    <button class="tab" data-view="mood" role="tab" aria-selected="false">
+      <span class="num">02</span>
+      <span class="title">Mood</span>
+      <span class="sub">day by day</span>
+    </button>
+    <button class="tab" data-view="quests" role="tab" aria-selected="false">
+      <span class="num">03</span>
+      <span class="title">Quests</span>
+      <span class="sub">fight comfort</span>
+    </button>
+    <button class="tab" data-view="rewards" role="tab" aria-selected="false">
+      <span class="num">04</span>
+      <span class="title">Rewards</span>
+      <span class="sub">spend your bank</span>
+    </button>
+  </nav>
+
+  <!-- TODAY -->
+  <section class="view active" id="view-today" role="tabpanel">
+    <div class="panel">
+      <p class="panel-title">Today's discipline</p>
+      <div id="disciplineList"></div>
+    </div>
+
+    <div class="panel">
+      <p class="panel-title">How was today?</p>
+      <div class="mood-buttons" id="moodButtons">
+        <button class="mood-btn" data-level="1">ROUGH</button>
+        <button class="mood-btn" data-level="2">LOW</button>
+        <button class="mood-btn" data-level="3">FINE</button>
+        <button class="mood-btn" data-level="4">GOOD</button>
+        <button class="mood-btn" data-level="5">GREAT</button>
+      </div>
+      <p class="mood-hint">One tap. Builds the picture over time.</p>
+    </div>
+  </section>
+
+  <!-- MOOD -->
+  <section class="view" id="view-mood" role="tabpanel">
+    <div class="panel">
+      <div class="stats">
+        <div class="stat"><div class="v" id="statAvg">—</div><div class="l">avg mood</div></div>
+        <div class="stat"><div class="v" id="statLogged">0</div><div class="l">days logged</div></div>
+        <div class="stat"><div class="v" id="statStreak">0</div><div class="l">current streak</div></div>
+        <div class="stat"><div class="word" id="statMode">—</div><div class="l">most common</div></div>
+      </div>
+
+      <div class="mood-grid-wrap">
+        <div class="mood-grid-head">
+          <p class="mood-grid-title" id="moodGridTitle">May 2026</p>
+          <div class="mood-legend">
+            <span class="leg-dot m1"></span>
+            <span class="leg-dot m2"></span>
+            <span class="leg-dot m3"></span>
+            <span class="leg-dot m4"></span>
+            <span class="leg-dot m5"></span>
+          </div>
+        </div>
+        <div class="mg" id="moodGrid"></div>
+        <p class="mood-foot" id="moodFoot">Started May 27, 2026.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUESTS -->
+  <section class="view" id="view-quests" role="tabpanel">
+    <div class="panel">
+      <div class="quests-head">
+        <p class="panel-title" style="margin:0">Active quests</p>
+        <div class="quest-filters" id="questFilters">
+          <button class="filter-chip active" data-filter="all">ALL</button>
+          <button class="filter-chip" data-filter="easy">EASY</button>
+          <button class="filter-chip" data-filter="medium">MEDIUM</button>
+          <button class="filter-chip" data-filter="hard">HARD</button>
+          <button class="filter-chip" data-filter="hide-done">HIDE DONE</button>
+        </div>
+      </div>
+      <div class="quests-grid" id="questsGrid"></div>
+    </div>
+  </section>
+
+  <!-- REWARDS -->
+  <section class="view" id="view-rewards" role="tabpanel">
+    <div id="rewardsContainer"></div>
+    <button class="add-row" id="addCategory" style="margin-top:4px"></button>
+  </section>
+
+  <footer class="app-footer">
+    <button class="reset-link" id="autoBackupToggle">AUTO-BACKUP: ON</button>
+    <button class="reset-link" id="exportData">EXPORT BACKUP</button>
+    <button class="reset-link" id="importData">IMPORT BACKUP</button>
+    <button class="reset-link danger" id="resetData">RESET ALL DATA</button>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modalTitle">Edit</h2>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn danger" id="modalDelete" style="display:none">DELETE</button>
+      <div class="right">
+        <button class="btn ghost" id="modalCancel">CANCEL</button>
+        <button class="btn primary" id="modalSave">SAVE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ----- date + day counter ----- */
+  const MOOD_START = new Date(2026, 4, 27); // May 27, 2026 is Day 1
+  MOOD_START.setHours(0,0,0,0);
+  const _today = new Date(); _today.setHours(0,0,0,0);
+  document.getElementById('dateLine').textContent =
+    _today.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  const dayDelta = Math.round((_today - MOOD_START) / 86400000);
+  const dayN = dayDelta + 1; // May 27 = Day 1
+  document.getElementById('dayCounter').textContent =
+    dayN < 1 ? `STARTS IN ${1 - dayN} DAY${1 - dayN === 1 ? '' : 'S'}` : `DAY ${dayN}`;
+
+  /* ----- toast ----- */
+  const toast = document.getElementById('toast');
+  let toastT;
+  function flash(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(()=> toast.classList.remove('show'), 1600);
+  }
+
+  /* ----- modal ----- */
+  const modal       = document.getElementById('modal');
+  const modalTitle  = document.getElementById('modalTitle');
+  const modalBody   = document.getElementById('modalBody');
+  const modalSave   = document.getElementById('modalSave');
+  const modalCancel = document.getElementById('modalCancel');
+  const modalDelete = document.getElementById('modalDelete');
+  let modalCtx = null;
+
+  function openModal({title, fields, onSave, onDelete}){
+    modalTitle.textContent = title;
+    modalBody.innerHTML = '';
+    fields.forEach(f=>{
+      const wrap = document.createElement('div');
+      wrap.className = 'field';
+      const lab = document.createElement('label');
+      lab.textContent = f.label.toUpperCase();
+      wrap.appendChild(lab);
+      let input;
+      if(f.type === 'select'){
+        input = document.createElement('select');
+        f.options.forEach(o=>{
+          const opt = document.createElement('option');
+          opt.value = o.value; opt.textContent = o.label;
+          if(o.value === f.value) opt.selected = true;
+          input.appendChild(opt);
+        });
+      } else {
+        input = document.createElement('input');
+        input.type = f.type || 'text';
+        input.value = f.value ?? '';
+        if(f.type === 'number'){
+          if(f.min != null) input.min = f.min;
+          if(f.max != null) input.max = f.max;
+          if(f.step != null) input.step = f.step;
+        }
+        if(f.placeholder) input.placeholder = f.placeholder;
+      }
+      input.dataset.key = f.key;
+      wrap.appendChild(input);
+      modalBody.appendChild(wrap);
+    });
+    modalCtx = { onSave, onDelete };
+    modalDelete.style.display = onDelete ? '' : 'none';
+    modal.classList.add('show');
+    document.body.classList.add('modal-open');
+    // focus first input
+    setTimeout(()=>{
+      const first = modalBody.querySelector('input, select');
+      if(first) first.focus();
+    }, 30);
+  }
+  function closeModal(){
+    modal.classList.remove('show');
+    document.body.classList.remove('modal-open');
+    modalCtx = null;
+  }
+  function readModal(){
+    const out = {};
+    modalBody.querySelectorAll('[data-key]').forEach(el=>{
+      out[el.dataset.key] = el.type === 'number' ? Number(el.value) : el.value;
+    });
+    return out;
+  }
+  modalSave.addEventListener('click', ()=>{
+    if(!modalCtx) return;
+    const data = readModal();
+    if(modalCtx.onSave(data) !== false) closeModal();
+  });
+  modalCancel.addEventListener('click', closeModal);
+  modalDelete.addEventListener('click', ()=>{
+    if(modalCtx && modalCtx.onDelete){
+      if(confirm('Delete this item?')){
+        modalCtx.onDelete();
+        closeModal();
+      }
+    }
+  });
+  modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
+
+  /* shared edit/delete icons */
+  const ICON_EDIT  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`;
+  const ICON_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>`;
+  const ICON_PLUS  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+
+  /* ----- theme ----- */
+  const saved = localStorage.getItem('lifeos-theme');
+  if(saved === 'night') document.documentElement.classList.add('night');
+  document.getElementById('themeBtn').addEventListener('click', ()=>{
+    document.documentElement.classList.toggle('night');
+    localStorage.setItem('lifeos-theme',
+      document.documentElement.classList.contains('night') ? 'night' : 'day');
+  });
+
+  /* ----- quotes ----- */
+  const QUOTES = [
+    ["Suffer the pain of discipline or suffer the pain of regret.", "Jim Rohn"],
+    ["We are what we repeatedly do. Excellence, then, is not an act, but a habit.", "Will Durant"],
+    ["Discipline equals freedom.", "Jocko Willink"],
+    ["He who has a why to live for can bear almost any how.", "Friedrich Nietzsche"],
+    ["You do not rise to the level of your goals. You fall to the level of your systems.", "James Clear"],
+    ["Hard choices, easy life. Easy choices, hard life.", "Jerzy Gregorek"],
+    ["What stands in the way becomes the way.", "Marcus Aurelius"],
+    ["The successful warrior is the average man, with laser-like focus.", "Bruce Lee"],
+    ["Discipline is choosing between what you want now and what you want most.", "Abraham Lincoln"],
+    ["The pain you feel today will be the strength you feel tomorrow.", "Anonymous"],
+  ];
+  let qIdx = 0;
+  document.getElementById('nextQuote').addEventListener('click', ()=>{
+    qIdx = (qIdx + 1) % QUOTES.length;
+    const [t,a] = QUOTES[qIdx];
+    document.getElementById('quoteText').textContent = t;
+    document.getElementById('quoteAuthor').textContent = a;
+  });
+
+  /* ----- tabs ----- */
+  document.getElementById('tabs').addEventListener('click', (e)=>{
+    const tab = e.target.closest('.tab');
+    if(!tab) return;
+    document.querySelectorAll('.tab').forEach(t=>{ t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+    tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+    const id = tab.dataset.view;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ----- bank ----- */
+  let bank = 0;
+  const bankEl = document.getElementById('bankPts');
+
+  /* ----- persistence ----- */
+  const SAVE_KEY = 'lifeos-v1';
+  let _saveTimer = null;
+  function saveState(){
+    // debounce so a flurry of changes write once
+    if(_saveTimer) clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(()=>{
+      try{
+        const payload = {
+          bank,
+          mood: MOOD,
+          disciplines: DISCIPLINES,
+          quests: QUESTS,
+          categories: CATEGORIES,
+          lastSeen: dKey(todayDate()),
+          ts: Date.now(),
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      } catch(e){ console.warn('Save failed:', e); }
+    }, 120);
+  }
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return null;
+      return JSON.parse(raw);
+    } catch(e){ return null; }
+  }
+
+  function setBank(v, reason){
+    const delta = v - bank;
+    bank = v;
+    bankEl.textContent = bank.toLocaleString();
+    if(reason && delta){
+      flash((delta > 0 ? '+' : '') + delta + ' PTS · ' + reason.toUpperCase());
+    }
+    renderRewards();
+    saveState();
+  }
+
+  /* ----- discipline ----- */
+  const DISCIPLINES = [
+    { id:'pmo', name:'No PMO',                 desc:'discipline streak',         streak:0, pts:15, done:false },
+    { id:'wk',  name:'Workout',                desc:'lift / run / move',         streak:0, pts:10, done:false },
+    { id:'rd',  name:'Read 20 minutes',        desc:'no scroll, just pages',     streak:0, pts:5,  done:false },
+    { id:'sl',  name:'Sleep before midnight',  desc:'lights out by 11:45',       streak:0, pts:8,  done:false },
+    { id:'rf',  name:'Evening reflection',     desc:'three lines, honest',       streak:0, pts:5,  done:false },
+  ];
+
+  function uid(){ return Math.random().toString(36).slice(2, 9); }
+
+  function renderDisciplines(){
+    const list = document.getElementById('disciplineList');
+    list.innerHTML = '';
+    DISCIPLINES.forEach(d=>{
+      const row = document.createElement('div');
+      row.className = 'row' + (d.done ? ' done' : '');
+      row.innerHTML = `
+        <div class="check ${d.done?'on':''}" data-id="${d.id}" role="checkbox" aria-checked="${d.done}" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 10 18 19 7"/></svg>
+        </div>
+        <div class="row-main">
+          <div class="name">${d.name}</div>
+          <div class="desc">${d.desc}</div>
+        </div>
+        <div class="streak"><span class="tri">▲</span><span class="num">${d.streak}</span><span>day streak</span></div>
+        <div class="pts-lbl-row"><span class="v">+${d.pts}</span>pts</div>
+        <div class="row-actions">
+          <button class="mini-btn edit" data-id="${d.id}" aria-label="Edit">${ICON_EDIT}</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+
+    // add button
+    const add = document.createElement('button');
+    add.className = 'add-row';
+    add.innerHTML = ICON_PLUS + ' <span>ADD DISCIPLINE</span>';
+    add.addEventListener('click', ()=>{
+      openModal({
+        title: 'New discipline',
+        fields: [
+          { key:'name', label:'Name', value:'', placeholder:'e.g. Cold shower' },
+          { key:'desc', label:'Description', value:'', placeholder:'short subtitle' },
+          { key:'pts',  label:'Points per day', type:'number', value:5, min:0, step:1 },
+        ],
+        onSave: (data)=>{
+          if(!data.name) { flash('NAME REQUIRED'); return false; }
+          DISCIPLINES.push({ id:uid(), name:data.name, desc:data.desc, streak:0, pts:Math.max(0, data.pts|0), done:false });
+          renderDisciplines();
+          flash('DISCIPLINE ADDED');
+        }
+      });
+    });
+    list.appendChild(add);
+
+    // wire interactions
+    list.querySelectorAll('.check').forEach(c=>{
+      const toggle = ()=>{
+        const id = c.dataset.id;
+        const d = DISCIPLINES.find(x=>x.id===id);
+        d.done = !d.done;
+        if(d.done){ d.streak += 1; setBank(bank + d.pts, d.name); }
+        else      { d.streak = Math.max(0, d.streak-1); setBank(bank - d.pts, 'undo ' + d.name); }
+        renderDisciplines();
+      };
+      c.addEventListener('click', toggle);
+      c.addEventListener('keydown', (e)=>{
+        if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toggle(); }
+      });
+    });
+    list.querySelectorAll('.edit').forEach(b=>{
+      b.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const id = b.dataset.id;
+        const d = DISCIPLINES.find(x=>x.id===id);
+        openModal({
+          title: 'Edit discipline',
+          fields: [
+            { key:'name', label:'Name', value:d.name },
+            { key:'desc', label:'Description', value:d.desc },
+            { key:'pts',  label:'Points per day', type:'number', value:d.pts, min:0, step:1 },
+            { key:'streak', label:'Current streak', type:'number', value:d.streak, min:0, step:1 },
+          ],
+          onSave: (data)=>{
+            if(!data.name){ flash('NAME REQUIRED'); return false; }
+            d.name = data.name;
+            d.desc = data.desc;
+            d.pts  = Math.max(0, data.pts|0);
+            d.streak = Math.max(0, data.streak|0);
+            renderDisciplines();
+            flash('SAVED');
+          },
+          onDelete: ()=>{
+            const i = DISCIPLINES.indexOf(d);
+            if(i>=0) DISCIPLINES.splice(i,1);
+            renderDisciplines();
+            flash('DELETED');
+          }
+        });
+      });
+    });
+    saveState();
+  }
+
+  /* ----- mood ----- */
+  const MOOD = {}; // { "YYYY-MM-DD": 1..5 }
+
+  function dKey(d){
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function sameDay(a,b){
+    return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  }
+  function todayDate(){ const t = new Date(); t.setHours(0,0,0,0); return t; }
+
+  const moodBtns = document.querySelectorAll('.mood-btn');
+  moodBtns.forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const today = todayDate();
+      // anchor: never write before May 27, 2026 — that's day 1
+      const target = today < MOOD_START ? new Date(MOOD_START) : today;
+      const key = dKey(target);
+      const lvl = parseInt(b.dataset.level, 10);
+      MOOD[key] = lvl;
+      moodBtns.forEach(x=>x.classList.remove('picked'));
+      b.classList.add('picked');
+      paintMoodGrid();
+      updateStats();
+      flash('MOOD LOGGED · ' + b.textContent);
+    });
+  });
+
+  function moonFor(date, level){
+    if(!level) return '';
+    const phase = ((date.getDate() * 7) % 28) / 28;
+    let svg;
+    if(phase < .125 || phase > .875){
+      svg = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+    } else if(phase < .375){
+      svg = `<svg viewBox="0 0 24 24"><path d="M12 3.6a8.4 8.4 0 0 0 0 16.8z" fill="currentColor"/><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
+    } else if(phase < .625){
+      svg = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="currentColor"/></svg>`;
+    } else {
+      svg = `<svg viewBox="0 0 24 24"><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor"/><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
+    }
+    return `<span class="moon">${svg}</span>`;
+  }
+
+  /* render: month-by-month calendar from MOOD_START to (today | MOOD_START), whichever is later */
+  function paintMoodGrid(){
+    const wrap = document.getElementById('moodGrid');
+    const titleEl = document.getElementById('moodGridTitle');
+    if(!wrap) return;
+    wrap.innerHTML = '';
+
+    // weekday headers (Mon..Sun)
+    const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    dayNames.forEach(d=>{
+      const h = document.createElement('div'); h.className='hd'; h.textContent=d; wrap.appendChild(h);
+    });
+
+    const today = todayDate();
+    const end = today < MOOD_START ? new Date(MOOD_START) : today;
+
+    // iterate month by month
+    let cursorY = MOOD_START.getFullYear();
+    let cursorM = MOOD_START.getMonth();
+    const endY = end.getFullYear();
+    const endM = end.getMonth();
+
+    const MONTH_NAMES = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+
+    while(cursorY < endY || (cursorY === endY && cursorM <= endM)){
+      // month label spanning the row
+      const monthHeader = document.createElement('div');
+      monthHeader.className = 'month-label';
+      monthHeader.textContent = `${MONTH_NAMES[cursorM]} ${cursorY}`;
+      wrap.appendChild(monthHeader);
+
+      // determine first day to show this month (could be START in the first month)
+      const monthStart = new Date(cursorY, cursorM, 1);
+      const monthEnd   = new Date(cursorY, cursorM + 1, 0); // last day
+      const firstShown = (cursorY === MOOD_START.getFullYear() && cursorM === MOOD_START.getMonth())
+        ? MOOD_START
+        : monthStart;
+
+      // leading blanks to align first day of month with its weekday column
+      const firstWk = (firstShown.getDay()+6)%7; // Mon=0
+      for(let i=0;i<firstWk;i++){
+        const b = document.createElement('div'); b.className='cell empty'; wrap.appendChild(b);
+      }
+
+      for(let d = new Date(firstShown); d <= monthEnd; d.setDate(d.getDate()+1)){
+        const date = new Date(d);
+        const key = dKey(date);
+        const level = MOOD[key] || 0;
+        const isFuture = date > today;
+        const isToday  = sameDay(date, today);
+        const cell = document.createElement('div');
+        cell.className = 'cell m' + level + (isToday ? ' today' : '') + (isFuture ? ' future' : '');
+        cell.title = date.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'})
+          + (level ? ' · ' + ['—','rough','low','fine','good','great'][level] : (isFuture ? ' · future' : ' · not logged'));
+        cell.innerHTML = `<span class="d">${date.getDate()}</span>` + moonFor(date, level);
+        wrap.appendChild(cell);
+      }
+
+      // advance
+      cursorM++;
+      if(cursorM > 11){ cursorM = 0; cursorY++; }
+    }
+
+    // title shows the range
+    if(titleEl){
+      const startStr = MOOD_START.toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'});
+      const endStr   = end.toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'});
+      titleEl.textContent = sameDay(MOOD_START, end) ? startStr : `${startStr} → ${endStr}`;
+    }
+    saveState();
+  }
+
+  function updateStats(){
+    const vals = Object.values(MOOD).filter(v=>v>0);
+    const logged = vals.length;
+    const avg = logged ? (vals.reduce((a,b)=>a+b,0) / logged) : 0;
+    const counts = [0,0,0,0,0,0];
+    vals.forEach(v => counts[v]++);
+    let modeI = 0, modeC = -1;
+    for(let i=1;i<=5;i++){ if(counts[i] > modeC){ modeC = counts[i]; modeI = i; } }
+    const words = ['—','Rough','Low','Fine','Good','Great'];
+
+    // current streak: count back from today (or MOOD_START if before) while days are logged
+    const today = todayDate();
+    const anchor = today < MOOD_START ? new Date(MOOD_START) : today;
+    let streak = 0;
+    const cur = new Date(anchor);
+    while(cur >= MOOD_START && MOOD[dKey(cur)]){
+      streak++;
+      cur.setDate(cur.getDate()-1);
+    }
+
+    const elA = document.getElementById('statAvg');
+    const elL = document.getElementById('statLogged');
+    const elS = document.getElementById('statStreak');
+    const elM = document.getElementById('statMode');
+    if(elA) elA.textContent = logged ? avg.toFixed(1) : '—';
+    if(elL) elL.textContent = logged;
+    if(elS) elS.textContent = streak;
+    if(elM) elM.textContent = logged ? words[modeI] : '—';
+  }
+
+  /* ----- quests -----
+     SEED_QUESTS is the built-in library. Each has a stable seedId so that
+     when new ones are added in an update, they can be merged into a saved
+     state without clobbering the user's own quests or progress. */
+  const SEED_QUESTS = [
+    // — Social courage —
+    { seedId:'s-hardconvo',  name:'Hard conversation',         sub:'the one you keep avoiding',           total:1, pts:60, diff:'hard'   },
+    { seedId:'s-stranger',   name:'Talk to a stranger',        sub:'a real chat, not small talk × 5',     total:5, pts:25, diff:'medium' },
+    { seedId:'s-eatalone',   name:'Eat at a restaurant alone', sub:'no phone, just you and the meal',     total:1, pts:40, diff:'medium' },
+    { seedId:'s-compliment', name:'Pay someone a compliment',  sub:'genuine, out loud, daily × 7',        total:7, pts:15, diff:'easy'   },
+    { seedId:'s-discount',   name:'Ask for a discount',        sub:'just ask — worst case is no',         total:1, pts:35, diff:'medium' },
+    { seedId:'s-reconnect',  name:'Reconnect with someone',    sub:'message a friend you lost touch with',total:1, pts:30, diff:'easy'   },
+    { seedId:'s-speakup',    name:'Speak up in a meeting',     sub:'share the idea before it passes × 3', total:3, pts:30, diff:'medium' },
+    { seedId:'s-perform',    name:'Sing / perform in public',  sub:'karaoke, open mic, busk — anything',  total:1, pts:90, diff:'hard'   },
+
+    // — Digital detox —
+    { seedId:'d-morning',    name:'Phone-free morning × 7',    sub:'no screen for first hour awake',      total:7, pts:25, diff:'medium' },
+    { seedId:'d-socialfast', name:'24h social media fast',     sub:'delete the apps for a day',           total:1, pts:40, diff:'medium' },
+    { seedId:'d-meals',      name:'No phone at meals × 14',    sub:'be present at the table',             total:14,pts:15, diff:'easy'   },
+    { seedId:'d-greyscale',  name:'Greyscale your phone × 7',  sub:'kill the dopamine colours',           total:7, pts:20, diff:'easy'   },
+    { seedId:'d-detox',      name:'Dopamine detox day',        sub:'no media, junk food, or scrolling',   total:1, pts:70, diff:'hard'   },
+
+    // — Physical / discipline —
+    { seedId:'p-cold',       name:'7-day cold shower',         sub:'finish each morning cold',            total:7, pts:60, diff:'medium' },
+    { seedId:'p-fast',       name:'24h fast',                  sub:'water and black coffee only',         total:1, pts:60, diff:'hard'   },
+    { seedId:'p-wake',       name:'5:30 wake-up × 5',          sub:'no snooze, no scroll',                total:5, pts:30, diff:'medium' },
+    { seedId:'p-soreness',   name:'Train through soreness',    sub:'show up anyway, 3 sessions',          total:3, pts:30, diff:'medium' },
+    { seedId:'p-steps',      name:'10k steps daily × 7',       sub:'move every single day',               total:7, pts:20, diff:'easy'   },
+    { seedId:'p-5k',         name:'Run a 5k',                  sub:'start to finish, no walking',         total:1, pts:50, diff:'medium' },
+    { seedId:'p-pushups',    name:'Couch to 100 push-ups',     sub:'build up over 30 days',               total:30,pts:40, diff:'medium' },
+    { seedId:'p-noalcohol',  name:'30-day no alcohol',         sub:'see who you are sober',               total:30,pts:70, diff:'hard'   },
+
+    // — Fear / face it —
+    { seedId:'f-fear',       name:'Do the thing you fear',     sub:'name it, then do it anyway',          total:1, pts:80, diff:'hard'   },
+    { seedId:'f-rejection',  name:'Rejection therapy × 5',     sub:'get told no, on purpose',             total:5, pts:45, diff:'hard'   },
+    { seedId:'f-terrify',    name:'Try something terrifying',  sub:'heights, water, public speaking…',    total:1, pts:75, diff:'hard'   },
+    { seedId:'f-honest',     name:'Post something honest',     sub:'share real thoughts publicly',        total:1, pts:50, diff:'medium' },
+
+    // — Skill / growth —
+    { seedId:'g-write',      name:'Write 1,000 words',         sub:'one sitting, no edits',               total:1, pts:30, diff:'easy'   },
+    { seedId:'g-language',   name:'Learn 50 words of a language', sub:'10 minutes daily × 5',             total:5, pts:25, diff:'easy'   },
+    { seedId:'g-book',       name:'Read a book this month',    sub:'finish it, cover to cover',           total:1, pts:45, diff:'medium' },
+    { seedId:'g-build',      name:'Build something with hands',sub:'cook, fix, make — no kit',            total:1, pts:35, diff:'medium' },
+    { seedId:'g-teach',      name:'Teach someone a skill',     sub:'explain it well enough to stick',     total:1, pts:40, diff:'medium' },
+    { seedId:'g-finish',     name:'Finish the project',        sub:'the one stuck at 80% × 1',            total:1, pts:65, diff:'hard'   },
+
+    // — Generosity / character —
+    { seedId:'c-kindness',   name:'Random act of kindness × 5',sub:'small, anonymous if possible',        total:5, pts:20, diff:'easy'   },
+    { seedId:'c-volunteer',  name:'Volunteer 2 hours',         sub:'give time to something bigger',       total:1, pts:50, diff:'medium' },
+    { seedId:'c-declutter',  name:'Declutter 30 items',        sub:'donate or bin, no maybes',            total:30,pts:30, diff:'easy'   },
+    { seedId:'c-apologise',  name:'Apologise properly',        sub:'no "but", just own it',               total:1, pts:40, diff:'medium' },
+    { seedId:'c-gratitude',  name:'Gratitude note × 7',        sub:'tell someone why they matter',        total:7, pts:15, diff:'easy'   },
+  ];
+  function makeQuestFromSeed(s){
+    return { id:uid(), seedId:s.seedId, name:s.name, sub:s.sub, prog:0, total:s.total, pts:s.pts, diff:s.diff, done:false };
+  }
+  const QUESTS = SEED_QUESTS.map(makeQuestFromSeed);
+
+  /* difficulty config — pts is the base; tier multiplies it */
+  const DIFFICULTY = {
+    easy:   { mult: 1,   label: 'EASY',   sym: '●' },
+    medium: { mult: 1.5, label: 'MEDIUM', sym: '●●' },
+    hard:   { mult: 2.5, label: 'HARD',   sym: '●●●' },
+  };
+  function questReward(q){
+    const mult = (DIFFICULTY[q.diff] || DIFFICULTY.easy).mult;
+    return Math.round((q.pts || 0) * mult);
+  }
+
+  let questFilter = 'all';
+  function renderQuests(){
+    const wrap = document.getElementById('questsGrid');
+    wrap.innerHTML = '';
+    const visible = QUESTS.filter(q=>{
+      if(questFilter === 'all') return true;
+      if(questFilter === 'hide-done') return !q.done;
+      return (q.diff || 'easy') === questFilter;
+    });
+    visible.forEach(q=>{
+      if(q.total < 1) q.total = 1;
+      if(!q.diff) q.diff = 'easy';
+      const pct = Math.min(100, Math.round((q.prog/q.total)*100));
+      const reward = questReward(q);
+      const diff = DIFFICULTY[q.diff] || DIFFICULTY.easy;
+      const card = document.createElement('div');
+      card.className = 'quest q-' + q.diff + (q.done ? ' done' : '');
+      card.innerHTML = `
+        <div class="qhead">
+          <div style="min-width:0">
+            <div class="qname">${q.name}</div>
+            <div class="qsub">${q.sub}</div>
+          </div>
+          <div class="qhead-actions">
+            <div class="qpts"><b>+${reward}</b>PTS</div>
+            <div class="row-actions">
+              <button class="mini-btn edit" data-id="${q.id}" aria-label="Edit">${ICON_EDIT}</button>
+            </div>
+          </div>
+        </div>
+        <div class="qprog"><i style="width:${pct}%"></i></div>
+        <div class="qmeta">
+          <span class="q-diff" title="Difficulty multiplier ×${diff.mult}"><span class="q-diff-dots">${diff.sym}</span> ${diff.label}</span>
+          <span>${q.prog} / ${q.total} · ${pct}%</span>
+        </div>
+        <button class="qbtn" data-id="${q.id}" ${q.done ? 'disabled' : ''}>
+          ${q.done ? 'COMPLETED' : (q.prog >= q.total ? 'CLAIM' : 'LOG PROGRESS')}
+        </button>
+      `;
+      wrap.appendChild(card);
+    });
+
+    if(visible.length === 0){
+      const empty = document.createElement('p');
+      empty.className = 'quests-empty';
+      empty.textContent = questFilter === 'hide-done'
+        ? 'Every quest is done. Add a new one below.'
+        : `No ${questFilter} quests yet.`;
+      wrap.appendChild(empty);
+    }
+
+    // add quest tile
+    const add = document.createElement('button');
+    add.className = 'add-row add-quest';
+    add.innerHTML = ICON_PLUS + ' <span>ADD QUEST</span>';
+    add.addEventListener('click', ()=>{
+      openModal({
+        title: 'New quest',
+        fields: [
+          { key:'name',  label:'Name', value:'', placeholder:'e.g. 5km run' },
+          { key:'sub',   label:'Subtitle', value:'', placeholder:'short detail' },
+          { key:'diff',  label:'Difficulty', type:'select', value:'easy', options:[
+            {value:'easy',   label:'Easy (×1)'},
+            {value:'medium', label:'Medium (×1.5)'},
+            {value:'hard',   label:'Hard (×2.5)'},
+          ]},
+          { key:'total', label:'Total steps', type:'number', value:1, min:1, step:1 },
+          { key:'pts',   label:'Base points', type:'number', value:40, min:0, step:5 },
+        ],
+        onSave: (data)=>{
+          if(!data.name){ flash('NAME REQUIRED'); return false; }
+          QUESTS.push({
+            id: uid(), name:data.name, sub:data.sub,
+            prog:0, total:Math.max(1, data.total|0),
+            pts:Math.max(0, data.pts|0),
+            diff: data.diff || 'easy',
+            done:false
+          });
+          renderQuests();
+          flash('QUEST ADDED');
+        }
+      });
+    });
+    wrap.appendChild(add);
+
+    wrap.querySelectorAll('.qbtn').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const q = QUESTS.find(x=>x.id===b.dataset.id);
+        if(q.done) return;
+        if(q.prog < q.total){
+          q.prog++;
+          if(q.prog >= q.total){
+            q.done = true; setBank(bank + questReward(q), q.name);
+          }
+        } else {
+          q.done = true; setBank(bank + questReward(q), q.name);
+        }
+        renderQuests();
+      });
+    });
+    wrap.querySelectorAll('.edit').forEach(b=>{
+      b.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const q = QUESTS.find(x=>x.id===b.dataset.id);
+        openModal({
+          title: 'Edit quest',
+          fields: [
+            { key:'name',  label:'Name', value:q.name },
+            { key:'sub',   label:'Subtitle', value:q.sub },
+            { key:'diff',  label:'Difficulty', type:'select', value:q.diff || 'easy', options:[
+              {value:'easy',   label:'Easy (×1)'},
+              {value:'medium', label:'Medium (×1.5)'},
+              {value:'hard',   label:'Hard (×2.5)'},
+            ]},
+            { key:'prog',  label:'Progress', type:'number', value:q.prog, min:0, step:1 },
+            { key:'total', label:'Total steps', type:'number', value:q.total, min:1, step:1 },
+            { key:'pts',   label:'Base points', type:'number', value:q.pts, min:0, step:5 },
+          ],
+          onSave: (data)=>{
+            if(!data.name){ flash('NAME REQUIRED'); return false; }
+            q.name = data.name;
+            q.sub  = data.sub;
+            q.diff = data.diff || 'easy';
+            q.total = Math.max(1, data.total|0);
+            q.prog  = Math.max(0, Math.min(q.total, data.prog|0));
+            q.pts   = Math.max(0, data.pts|0);
+            q.done  = q.prog >= q.total ? q.done : false;
+            renderQuests();
+            flash('SAVED');
+          },
+          onDelete: ()=>{
+            const i = QUESTS.indexOf(q);
+            if(i>=0) QUESTS.splice(i,1);
+            renderQuests();
+            flash('DELETED');
+          }
+        });
+      });
+    });
+    saveState();
+  }
+
+  /* ----- rewards (category-based) ----- */
+  const CATEGORIES = [
+    { id:uid(), name:'Sweet treats', sub:'small, deliberate, earned', items:[
+      { id:uid(), name:'Chocolate strawberries', desc:'Small midweek treat',  pts:50,  shape:'circle' },
+      { id:uid(), name:'Premium chocolate bar',  desc:'Single bar, eat slow', pts:90,  shape:'square' },
+      { id:uid(), name:'Favorite takeout',       desc:'The place you ration', pts:180, shape:'triangle' },
+    ]},
+    { id:uid(), name:'Pokémon TCG', sub:'boosters, bundles, ETBs', items:[
+      { id:uid(), name:'Single booster pack',  desc:'One pack, one pull',     pts:120, shape:'triangle' },
+      { id:uid(), name:'3-pack blister',       desc:'Promo card included',    pts:300, shape:'triple' },
+      { id:uid(), name:'Elite Trainer Box',    desc:'The big swing',          pts:900, shape:'square' },
+    ]},
+  ];
+
+  function shapeSVG(s){
+    if(s==='square')   return `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12"/></svg>`;
+    if(s==='triangle') return `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,4 21,20 3,20"/></svg>`;
+    if(s==='triple')   return `<svg viewBox="0 0 30 18" fill="currentColor"><polygon points="6,2 11,16 1,16"/><polygon points="15,2 20,16 10,16"/><polygon points="24,2 29,16 19,16"/></svg>`;
+    if(s==='diamond')  return `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,3 21,12 12,21 3,12"/></svg>`;
+    if(s==='star')     return `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9"/></svg>`;
+    if(s==='heart')    return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.2 1.2 4 2.4.8-1.2 2-2.4 4-2.4 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
+    return                    `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>`;
+  }
+  const SHAPE_OPTIONS = [
+    {value:'circle',   label:'Circle'},
+    {value:'square',   label:'Square'},
+    {value:'triangle', label:'Triangle'},
+    {value:'triple',   label:'Triple triangle'},
+    {value:'diamond',  label:'Diamond'},
+    {value:'star',     label:'Star'},
+    {value:'heart',    label:'Heart'},
+  ];
+
+  function rewardCard(r, cat){
+    const card = document.createElement('div');
+    card.className = 'reward' + (bank < r.pts ? ' cant' : '');
+    card.innerHTML = `
+      <div class="reward-actions">
+        <button class="mini-btn edit" aria-label="Edit reward">${ICON_EDIT}</button>
+      </div>
+      <div class="body">
+        <div class="rname">${r.name}</div>
+        <div class="rdesc">${r.desc}</div>
+      </div>
+      <div class="rfoot">
+        <div class="rprice"><b>${r.pts}</b>pts</div>
+        <button class="claim" ${bank < r.pts ? 'disabled' : ''}>CLAIM</button>
+      </div>
+    `;
+    card.querySelector('.claim').addEventListener('click', ()=>{
+      if(bank < r.pts) return;
+      setBank(bank - r.pts, 'claimed ' + r.name);
+    });
+    card.querySelector('.edit').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      openModal({
+        title: 'Edit reward',
+        fields: [
+          { key:'name', label:'Name', value:r.name },
+          { key:'desc', label:'Description', value:r.desc },
+          { key:'pts',  label:'Cost (pts)', type:'number', value:r.pts, min:0, step:10 },
+        ],
+        onSave: (data)=>{
+          if(!data.name){ flash('NAME REQUIRED'); return false; }
+          r.name = data.name; r.desc = data.desc;
+          r.pts = Math.max(0, data.pts|0);
+          renderRewards(); flash('SAVED');
+        },
+        onDelete: ()=>{
+          const i = cat.items.indexOf(r);
+          if(i>=0) cat.items.splice(i,1);
+          renderRewards(); flash('REWARD DELETED');
+        }
+      });
+    });
+    return card;
+  }
+
+  function addRewardTile(cat){
+    const tile = document.createElement('div');
+    tile.className = 'reward add';
+    tile.innerHTML = `<span class="reward-add-inner">${ICON_PLUS}<span>ADD REWARD</span></span>`;
+    tile.addEventListener('click', ()=>{
+      openModal({
+        title: 'New reward',
+        fields: [
+          { key:'name', label:'Name', value:'', placeholder:'e.g. New book' },
+          { key:'desc', label:'Description', value:'', placeholder:'short subtitle' },
+          { key:'pts',  label:'Cost (pts)', type:'number', value:100, min:0, step:10 },
+        ],
+        onSave: (data)=>{
+          if(!data.name){ flash('NAME REQUIRED'); return false; }
+          cat.items.push({ id:uid(), name:data.name, desc:data.desc, pts:Math.max(0, data.pts|0) });
+          renderRewards(); flash('REWARD ADDED');
+        }
+      });
+    });
+    return tile;
+  }
+
+  function categoryModal(existing){
+    openModal({
+      title: existing ? 'Edit category' : 'New category',
+      fields: [
+        { key:'name', label:'Category name', value: existing ? existing.name : '', placeholder:'e.g. Gaming, Days out' },
+        { key:'sub',  label:'Subtitle', value: existing ? existing.sub : '', placeholder:'short detail' },
+      ],
+      onSave: (data)=>{
+        if(!data.name){ flash('NAME REQUIRED'); return false; }
+        if(existing){
+          existing.name = data.name; existing.sub = data.sub;
+          renderRewards(); flash('CATEGORY SAVED');
+        } else {
+          CATEGORIES.push({ id:uid(), name:data.name, sub:data.sub, items:[] });
+          renderRewards(); flash('CATEGORY ADDED');
+        }
+      },
+      onDelete: existing ? ()=>{
+        const i = CATEGORIES.indexOf(existing);
+        if(i>=0) CATEGORIES.splice(i,1);
+        renderRewards(); flash('CATEGORY DELETED');
+      } : null
+    });
+  }
+
+  function renderRewards(){
+    const container = document.getElementById('rewardsContainer');
+    if(!container) return;
+    container.innerHTML = '';
+    CATEGORIES.forEach(cat=>{
+      const panel = document.createElement('div');
+      panel.className = 'panel';
+      const head = document.createElement('div');
+      head.className = 'rewards-title';
+      head.innerHTML = `
+        <h3>${cat.name}</h3>
+        <span class="sub">${cat.sub || ''}</span>
+        <div class="cat-actions">
+          <button class="mini-btn edit-cat" aria-label="Edit category">${ICON_EDIT}</button>
+        </div>
+      `;
+      head.querySelector('.edit-cat').addEventListener('click', ()=> categoryModal(cat));
+      panel.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'rewards-grid';
+      cat.items.forEach(r=> grid.appendChild(rewardCard(r, cat)));
+      grid.appendChild(addRewardTile(cat));
+      panel.appendChild(grid);
+      container.appendChild(panel);
+    });
+    saveState();
+  }
+
+  /* ----- init: restore from localStorage ----- */
+  (function restore(){
+    const data = loadState();
+    if(!data) return;
+    if(typeof data.bank === 'number') bank = data.bank;
+    if(data.mood && typeof data.mood === 'object'){
+      Object.assign(MOOD, data.mood);
+    }
+    if(Array.isArray(data.disciplines)){
+      DISCIPLINES.length = 0;
+      DISCIPLINES.push(...data.disciplines);
+    }
+    if(Array.isArray(data.quests)){
+      QUESTS.length = 0;
+      QUESTS.push(...data.quests);
+      // migrate older quests that lack a difficulty
+      QUESTS.forEach(q=>{ if(!q.diff) q.diff = 'easy'; });
+      // merge in any NEW built-in quests the saved state doesn't have yet,
+      // so library updates appear without wiping the user's own quests/progress
+      const haveSeeds = new Set(QUESTS.map(q=>q.seedId).filter(Boolean));
+      SEED_QUESTS.forEach(s=>{
+        if(!haveSeeds.has(s.seedId)) QUESTS.push(makeQuestFromSeed(s));
+      });
+    }
+    if(Array.isArray(data.categories)){
+      CATEGORIES.length = 0;
+      CATEGORIES.push(...data.categories);
+      // ensure each category has an items array
+      CATEGORIES.forEach(c=>{ if(!Array.isArray(c.items)) c.items = []; });
+    } else if(Array.isArray(data.sweets) || Array.isArray(data.tcg)){
+      // migrate from the old two-array format
+      CATEGORIES.length = 0;
+      if(Array.isArray(data.sweets))
+        CATEGORIES.push({ id:uid(), name:'Sweet treats', sub:'small, deliberate, earned', items:data.sweets });
+      if(Array.isArray(data.tcg))
+        CATEGORIES.push({ id:uid(), name:'Pokémon TCG', sub:'boosters, bundles, ETBs', items:data.tcg });
+    }
+
+    // new-day reset: if last save was a different day, uncheck disciplines
+    // and break streaks for any that weren't completed yesterday.
+    const todayK = dKey(todayDate());
+    if(data.lastSeen && data.lastSeen !== todayK){
+      // compute days between
+      const last = new Date(data.lastSeen + 'T00:00:00');
+      const t = todayDate();
+      const dayDiff = Math.round((t - last) / 86400000);
+      DISCIPLINES.forEach(d=>{
+        // if more than one day passed without completion, streak resets
+        if(dayDiff > 1 && !d.done) d.streak = 0;
+        d.done = false;
+      });
+    }
+  })();
+
+  renderDisciplines();
+  paintMoodGrid();
+  updateStats();
+  renderQuests();
+  renderRewards();
+  bankEl.textContent = bank.toLocaleString();
+
+  // add-category button
+  (function(){
+    const btn = document.getElementById('addCategory');
+    if(btn){
+      btn.innerHTML = ICON_PLUS + ' <span>ADD CATEGORY</span>';
+      btn.addEventListener('click', ()=> categoryModal(null));
+    }
+  })();
+
+  // quest filters
+  (function(){
+    const bar = document.getElementById('questFilters');
+    if(!bar) return;
+    bar.addEventListener('click', (e)=>{
+      const chip = e.target.closest('.filter-chip');
+      if(!chip) return;
+      bar.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      questFilter = chip.dataset.filter;
+      renderQuests();
+    });
+  })();
+
+  // reset all data
+  (function(){
+    const btn = document.getElementById('resetData');
+    if(!btn) return;
+    btn.addEventListener('click', ()=>{
+      if(confirm('Reset everything? This clears all moods, streaks, points, custom quests and rewards, and restores the defaults. This cannot be undone.')){
+        try{ localStorage.removeItem(SAVE_KEY); } catch(e){}
+        location.reload();
+      }
+    });
+  })();
+
+  // shared: build + download a backup file
+  function downloadBackup(reason){
+    const payload = {
+      app: 'LifeOS',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      bank, mood: MOOD, disciplines: DISCIPLINES,
+      quests: QUESTS, categories: CATEGORIES,
+      lastSeen: dKey(todayDate()),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lifeos-backup-${dKey(todayDate())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=> URL.revokeObjectURL(url), 1000);
+    flash(reason || 'BACKUP EXPORTED');
+  }
+
+  // export backup → downloads a JSON file
+  (function(){
+    const btn = document.getElementById('exportData');
+    if(!btn) return;
+    btn.addEventListener('click', ()=> downloadBackup('BACKUP EXPORTED'));
+  })();
+
+  // auto-backup: download once per calendar day (toggleable)
+  const AUTOBACKUP_KEY = 'lifeos-autobackup';      // 'on' | 'off'
+  const AUTOBACKUP_LAST = 'lifeos-autobackup-last'; // last YYYY-MM-DD a backup ran
+  function autoBackupEnabled(){
+    return localStorage.getItem(AUTOBACKUP_KEY) !== 'off'; // default ON
+  }
+  (function runDailyAutoBackup(){
+    if(!autoBackupEnabled()) return;
+    let lastRun = null;
+    try{ lastRun = localStorage.getItem(AUTOBACKUP_LAST); }catch(e){}
+    const todayK = dKey(todayDate());
+    if(lastRun === todayK) return; // already backed up today
+    // only back up if there is actually something saved (avoid empty first-run file)
+    let hasData = false;
+    try{ hasData = !!localStorage.getItem(SAVE_KEY); }catch(e){}
+    if(!hasData) return;
+    // slight delay so the page finishes loading before the download prompt
+    setTimeout(()=>{
+      downloadBackup('DAILY BACKUP SAVED');
+      try{ localStorage.setItem(AUTOBACKUP_LAST, todayK); }catch(e){}
+    }, 1200);
+  })();
+
+  // auto-backup toggle button
+  (function(){
+    const btn = document.getElementById('autoBackupToggle');
+    if(!btn) return;
+    const sync = ()=>{
+      const on = autoBackupEnabled();
+      btn.textContent = on ? 'AUTO-BACKUP: ON' : 'AUTO-BACKUP: OFF';
+      btn.classList.toggle('on', on);
+    };
+    sync();
+    btn.addEventListener('click', ()=>{
+      const on = autoBackupEnabled();
+      try{ localStorage.setItem(AUTOBACKUP_KEY, on ? 'off' : 'on'); }catch(e){}
+      sync();
+      flash(on ? 'AUTO-BACKUP OFF' : 'AUTO-BACKUP ON');
+    });
+  })();
+
+  // import backup → reads a JSON file and restores it
+  (function(){
+    const btn = document.getElementById('importData');
+    const input = document.getElementById('importFile');
+    if(!btn || !input) return;
+    btn.addEventListener('click', ()=> input.click());
+    input.addEventListener('change', ()=>{
+      const file = input.files && input.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        let data;
+        try{ data = JSON.parse(reader.result); }
+        catch(e){ flash('INVALID FILE'); input.value=''; return; }
+        if(!data || (data.app && data.app !== 'LifeOS')){
+          if(!confirm('This file does not look like a LifeOS backup. Import anyway?')){ input.value=''; return; }
+        }
+        if(!confirm('Importing will replace your current data with the backup. Continue?')){ input.value=''; return; }
+        try{
+          // strip export-only metadata, keep the state fields
+          const state = {
+            bank: data.bank,
+            mood: data.mood,
+            disciplines: data.disciplines,
+            quests: data.quests,
+            categories: data.categories,
+            lastSeen: data.lastSeen,
+          };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          flash('BACKUP IMPORTED');
+          setTimeout(()=> location.reload(), 600);
+        } catch(e){ flash('IMPORT FAILED'); }
+        input.value='';
+      };
+      reader.onerror = ()=>{ flash('COULD NOT READ FILE'); input.value=''; };
+      reader.readAsText(file);
+    });
+  })();
+
+  // highlight today's mood button if already logged
+  (function syncMoodPick(){
+    const t = todayDate();
+    const k = dKey(t < MOOD_START ? MOOD_START : t);
+    const lvl = MOOD[k];
+    if(lvl){
+      const btn = document.querySelector(`.mood-btn[data-level="${lvl}"]`);
+      if(btn) btn.classList.add('picked');
+    }
+  })();
+})();
+</script>
+</body>
+</html>
